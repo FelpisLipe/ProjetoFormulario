@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Form</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <form action="/form" method="post">
+        <label for="name">Nome</label><br>
+        <input id="name" name="name" type="text" required placeholder="Digite seu nome aqui">
+        <br>
+        <label for="address">Endereço</label><br>
+        <input id="address" name="address" type="text" required placeholder="Digite seu endereço aqui" autocomplete="address-line1">
+        <br>
+        <label for="number">WhatsApp</label><br>
+        <input id="number" name="number" type="tel" required placeholder="+55 (41) 99999-9999" >
+        <br>
+        <label for="product">Produto/Serviço</label>
+        <select id="product" name="product">
+            <option value="macbook">MacBook</option>
+            <option value="imac">iMac</option>
+            <option value="iphone">iPhone</option>
+            <option value="app_ios">Aplicativo iOS</option>
+        </select>
+        <br>
+        <button type="submit">Enviar</button>
+    </form>
+</body>
+</html>
