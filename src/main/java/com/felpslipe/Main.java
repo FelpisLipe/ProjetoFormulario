@@ -60,7 +60,18 @@ public class Main {
 
                 Map<String, String> form;
                 try {
-                    form = parseForm(new String(body, StandardCharsets.UTF_8));
+                    Map<String, String> fields = new HashMap<>();
+                    String formBody = new String(body, StandardCharsets.UTF_8);
+                    for (String pair : formBody.split("&")) {
+                        String[] parts = pair.split("=", 2);
+                        String key = URLDecoder.decode(parts[0], StandardCharsets.UTF_8);
+                        String value = parts.length > 1
+                                ? URLDecoder.decode(parts[1], StandardCharsets.UTF_8)
+                                : "";
+
+                        fields.put(key, value);
+                    }
+                    form = fields;
                 } catch (IllegalArgumentException e) {
                     send(exchange, 400, "Invalid form data");
                     return;
@@ -78,85 +89,15 @@ public class Main {
                 }
 
                 send(exchange, 200, "Thanks — your message was received.");
-
-
-                System.out.println("Preparing email...");
-                Properties properties = new Properties();
-                properties.put("mail.smtp.host", "smtp.gmail.com");
-                properties.put("mail.smtp.port", "587");
-                properties.put("mail.smtp.auth", "true");
-                properties.put("mail.smtp.starttls.enable", "true");
-
-                String username = System.getenv("GMAIL_USERNAME");
-                String password = System.getenv("GMAIL_APP_PASSWORD");
-                String recipient = System.getenv("GMAIL_RECIPIENT");
-                Session session = Session.getInstance(properties, new Authenticator() {
-                    @Override
-                    protected PasswordAuthentication getPasswordAuthentication() {
-                        return new PasswordAuthentication(username, password);
-                    }
-                });
-                Message message = new MimeMessage(session);
                 try {
-                    message.setFrom(new InternetAddress(username));
-
-                message.setRecipients(
-                        Message.RecipientType.TO, InternetAddress.parse(recipient));
-                message.setSubject("Mail Subject");
-
-                String msg = "This is my first email using JavaMailer";
-
-                MimeBodyPart mimeBodyPart = new MimeBodyPart();
-                mimeBodyPart.setContent(msg, "text/html; charset=utf-8");
-
-                Multipart multipart = new MimeMultipart();
-                multipart.addBodyPart(mimeBodyPart);
-
-                message.setContent(multipart);
-
-                System.out.println("Connecting to Gmail...");
-
-                    Transport transport = session.getTransport("smtp");
-
-                    transport.connect(
-                            "smtp.gmail.com",
-                            587,
-                            username,
-                            password
-                    );
-
-                    System.out.println("Connected to Gmail!");
-
-                    transport.sendMessage(
-                            message,
-                            message.getAllRecipients()
-                    );
-
-                    System.out.println("EMAIL SENT SUCCESSFULLY!");
-
-                    transport.close();
-            } catch (MessagingException e) {
-                throw new RuntimeException(e);
-            }
-
+                    Email.send();
+                } catch (MessagingException e) {
+                    throw new RuntimeException(e);
+                }
             }
         }
     }
-    private static Map<String, String> parseForm(String body) {
-        Map<String, String> fields = new HashMap<>();
 
-        for (String pair : body.split("&")) {
-            String[] parts = pair.split("=", 2);
-            String key = URLDecoder.decode(parts[0], StandardCharsets.UTF_8);
-            String value = parts.length > 1
-                    ? URLDecoder.decode(parts[1], StandardCharsets.UTF_8)
-                    : "";
-
-            fields.put(key, value);
-        }
-
-        return fields;
-    }
     private static void send(HttpExchange exchange, int status, String text)
             throws IOException {
         byte[] response = text.getBytes(StandardCharsets.UTF_8);
