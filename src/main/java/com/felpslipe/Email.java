@@ -9,7 +9,7 @@ import jakarta.mail.internet.MimeMultipart;
 import java.util.Properties;
 
 public class Email {
-    public static void send() throws MessagingException {
+    public static void send(String msg) throws MessagingException {
         System.out.println("Preparing email...");
         Properties properties = new Properties();
         properties.put("mail.smtp.host", "smtp.gmail.com");
@@ -30,14 +30,10 @@ public class Email {
         message.setFrom(new InternetAddress(username));
 
         message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(recipient));
-        message.setSubject("Mail Subject");
-
-        String msg = "This is my first email using JavaMailer";
-
+        message.setSubject("A new form has been sent!");
+        Multipart multipart = new MimeMultipart();
         MimeBodyPart mimeBodyPart = new MimeBodyPart();
         mimeBodyPart.setContent(msg, "text/html; charset=utf-8");
-
-        Multipart multipart = new MimeMultipart();
         multipart.addBodyPart(mimeBodyPart);
 
         message.setContent(multipart);

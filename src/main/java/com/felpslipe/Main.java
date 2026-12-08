@@ -5,22 +5,14 @@ import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 import com.sun.net.httpserver.SimpleFileServer;
 import jakarta.mail.*;
-import jakarta.mail.internet.InternetAddress;
-import jakarta.mail.internet.MimeBodyPart;
-import jakarta.mail.internet.MimeMessage;
-import jakarta.mail.internet.MimeMultipart;
-
-import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Properties;
 
 public class Main {
     public static void main(String[] args) {
@@ -42,12 +34,8 @@ public class Main {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
             if(exchange.getRequestMethod().equalsIgnoreCase("POST")) {
-                String contentType = exchange.getRequestHeaders()
-                        .getFirst("Content-Type");
-
-                if (contentType == null ||
-                        !contentType.toLowerCase().startsWith(
-                                "application/x-www-form-urlencoded")) {
+                String contentType = exchange.getRequestHeaders().getFirst("Content-Type");
+                if (contentType == null || !contentType.toLowerCase().startsWith("application/x-www-form-urlencoded")) {
                     send(exchange, 415, "Expected form-encoded data");
                     return;
                 }
@@ -77,10 +65,10 @@ public class Main {
                     return;
                 }
 
-                String name = form.getOrDefault("name", "").trim();
-                String address = form.getOrDefault("address", "").trim();
-                String number = form.getOrDefault("number", "").trim();
-                String product = form.getOrDefault("product", "").trim();
+                String name = normalize(form.getOrDefault("name", ""));
+                String address = normalize(form.getOrDefault("address", ""));
+                String number = normalize(form.getOrDefault("number", ""));
+                String product = normalize(form.getOrDefault("product", ""));
 
                 if (name.isEmpty() || address.isEmpty()
                         || number.isEmpty() || product.isEmpty()) {
@@ -89,8 +77,15 @@ public class Main {
                 }
 
                 send(exchange, 200, "Thanks — your message was received.");
+                String msg = """
+                        Aqui estão as informações: <br>
+                        Nome: %s<br>
+                        Endereço: %s<br>
+                        WhatsApp: %s<br>
+                        Produto/Serviço: %s
+                        """.formatted(name, address, number, product);
                 try {
-                    Email.send();
+                    Email.send(msg);
                 } catch (MessagingException e) {
                     throw new RuntimeException(e);
                 }
@@ -101,11 +96,14 @@ public class Main {
     private static void send(HttpExchange exchange, int status, String text)
             throws IOException {
         byte[] response = text.getBytes(StandardCharsets.UTF_8);
-        exchange.getResponseHeaders().set(
-                "Content-Type", "text/plain; charset=UTF-8");
+        exchange.getResponseHeaders().set("Content-Type", "text/plain; charset=UTF-8");
         exchange.sendResponseHeaders(status, response.length);
-        try (var output = exchange.getResponseBody()) {
+        try (OutputStream output = exchange.getResponseBody()) {
             output.write(response);
         }
+    }
+
+    private static String normalize(String text) {
+        return text.trim().replace("<", "&lt;").replace(">", "&gt;");
     }
 }
