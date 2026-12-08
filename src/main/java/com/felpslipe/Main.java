@@ -21,7 +21,7 @@ public class Main {
             server.createContext("/", SimpleFileServer.createFileHandler(Path.of("view").toAbsolutePath()));
             server.createContext("/form", new CoolHandler());
             server.start();
-            System.out.println("Hello world!");
+            System.out.println("Server started on port 8000");
 
         } catch (IOException e) {
             System.out.println("Error starting the server: " + e.getMessage());
