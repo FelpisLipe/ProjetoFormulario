@@ -53,9 +53,7 @@ public class Main {
                     for (String pair : formBody.split("&")) {
                         String[] parts = pair.split("=", 2);
                         String key = URLDecoder.decode(parts[0], StandardCharsets.UTF_8);
-                        String value = parts.length > 1
-                                ? URLDecoder.decode(parts[1], StandardCharsets.UTF_8)
-                                : "";
+                        String value = parts.length > 1 ? URLDecoder.decode(parts[1], StandardCharsets.UTF_8) : "";
 
                         fields.put(key, value);
                     }
@@ -70,13 +68,12 @@ public class Main {
                 String number = normalize(form.getOrDefault("number", ""));
                 String product = normalize(form.getOrDefault("product", ""));
 
-                if (name.isEmpty() || address.isEmpty()
-                        || number.isEmpty() || product.isEmpty()) {
+                if (name.isEmpty() || address.isEmpty() || number.isEmpty() || product.isEmpty()) {
                     send(exchange, 400, "Please fill in all fields");
                     return;
                 }
 
-                send(exchange, 200, "Thanks — your message was received.");
+                send(exchange, 200, "Thanks, your message was received.");
                 String msg = """
                         Aqui estão as informações: <br>
                         Nome: %s<br>
